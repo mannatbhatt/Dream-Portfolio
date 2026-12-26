@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+  --ink: #2a1738;
+  --serif: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+  --display: Syne, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: #f6c6e2;
+  color: var(--ink);
+  font-family: var(--display);
+}

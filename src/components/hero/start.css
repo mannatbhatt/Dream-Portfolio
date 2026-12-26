@@ -1,0 +1,56 @@
+.start {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: #fff;
+  background: rgba(42, 23, 56, 0.55);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.7s, transform 0.7s;
+}
+
+.start.leaving {
+  opacity: 0;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.start h1 {
+  margin: 0;
+  font: 400 clamp(3rem, 10vw, 7rem) / 1 var(--serif);
+  text-shadow: 0 0 24px #ff8fd0;
+}
+
+.start p {
+  margin: 1rem 0 2.5rem;
+}
+
+.start button {
+  padding: 1rem 2rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #d9559f;
+  color: #fff;
+  font: 700 1rem var(--display);
+  cursor: pointer;
+  box-shadow: 0 6px 0 #7a2b66, 0 0 30px #ff8fd0;
+}
+
+.start button:hover {
+  filter: brightness(1.1);
+}
+
+.start button:active {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 #7a2b66;
+}
+
+.start button:focus-visible {
+  outline: 3px solid #9ef6ff;
+  outline-offset: 4px;
+}

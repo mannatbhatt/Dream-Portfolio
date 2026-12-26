@@ -1,0 +1,86 @@
+.game { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: #fff; }
+.game .card, .game .pill { pointer-events: auto; background: rgba(42, 23, 56, 0.85); border: 2px solid #ffd4ee; }
+.card { position: absolute; border-radius: 18px; padding: 1rem 1.25rem; }
+.pill { border-radius: 999px; padding: 0.5rem 1rem; color: #fff; font: 700 0.85rem var(--display); cursor: pointer; text-decoration: none; }
+.pill:hover, .pill:focus-visible { background: #d9559f; box-shadow: 0 0 20px #ff8fd0; }
+.player { top: 1rem; left: 1rem; }
+.player h1 { margin: 0; font: 400 1.8rem var(--serif); }
+.player p { margin: 0 0 0.5rem; font-size: 0.75rem; }
+.player progress { display: block; width: 100%; accent-color: #ff8fd0; }
+.resume { position: absolute; top: 1rem; right: 1rem; }
+.spot { position: absolute; translate: -50% -50%; }
+.menu { position: absolute; bottom: 1rem; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.panel { top: 50%; left: 50%; translate: -50% -50%; width: min(32rem, 90%); max-height: 80%; overflow: auto; }
+.panel h2 { margin: 0 0 1rem; font: 400 2.2rem var(--serif); }
+.panel li { margin-bottom: 0.5rem; line-height: 1.5; }
+.panel a { color: #9ef6ff; }
+.close { float: right; }
+@media (max-width: 720px) { .spot { display: none; } }
+.sound { position: absolute; top: 4rem; right: 1rem; }
+.spot { animation: bob 3s ease-in-out infinite alternate; }
+.spot:nth-of-type(even) { animation-delay: -1.5s; }
+.spot:hover { scale: 1.15; }
+.panel { animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.sparkle { position: absolute; animation: twinkle 4.8s ease-in-out infinite; text-shadow: 0 0 10px #ff8fd0; }
+@keyframes bob { to { transform: translateY(-12px); } }
+@keyframes pop { from { opacity: 0; scale: 0.7; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; scale: 0.4; } 50% { opacity: 0.9; scale: 1.1; } }
+@media (prefers-reduced-motion: reduce) { .spot, .panel { animation: none; } .sparkle { display: none; } }
+
+/* immersive layer */
+.hero-canvas { transition: scale 1.1s cubic-bezier(0.65, 0, 0.35, 1); }
+.game::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 12vw 2vw rgba(30, 12, 55, 0.65); }
+.player { top: auto; bottom: 4.5rem; transform: perspective(700px) rotateY(calc(12deg + var(--mx, 0) * 16deg)) rotateX(calc(var(--my, 0) * -12deg)); }
+.spot { margin: calc(var(--my, 0) * -16px) 0 0 calc(var(--mx, 0) * -24px); transition: opacity 0.4s, scale 0.2s, visibility 0.4s; }
+.exploring .spot { opacity: 0; visibility: hidden; }
+.panel { left: auto; right: 4%; width: min(26rem, 90%); box-shadow: 0 20px 60px rgba(20, 5, 40, 0.6), 0 0 30px #ff8fd0; translate: 0 -50%; transform: perspective(900px) rotateY(-9deg); animation: arrive 0.6s 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+.panel.left { right: auto; left: 4%; transform: perspective(900px) rotateY(9deg); }
+@keyframes arrive { from { opacity: 0; scale: 0.6; } }
+@media (max-width: 720px) {
+  .panel, .panel.left { left: 5%; right: auto; transform: none; }
+  .player { top: 1rem; bottom: auto; right: 7.5rem; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-canvas { transition: none; } .panel { animation: none; } }
+
+/* game elements */
+.quest { position: absolute; top: 1rem; left: 50%; translate: -50% 0; background: rgba(42, 23, 56, 0.85); border: 2px solid #ffe08a; color: #ffe08a; cursor: default; white-space: nowrap; }
+.keys { position: absolute; right: 1rem; bottom: 4.5rem; margin: 0; font-size: 0.7rem; font-weight: 700; text-shadow: 0 1px 4px #2a1738; }
+.spot { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #fff; font: 700 0.85rem var(--display); cursor: pointer; }
+.spot b { display: grid; place-items: center; width: 44px; height: 44px; rotate: 45deg; border: 3px solid #fff; border-radius: 10px; background: #d9559f; box-shadow: 0 0 22px #ff8fd0; font-size: 0; }
+.spot b::after { content: '!'; rotate: -45deg; font-size: 1.3rem; }
+.spot.cleared b { background: #2f9e8f; }
+.spot.cleared b::after { content: '✓'; }
+.spot span { margin-top: 8px; padding: 4px 12px; border-radius: 6px; background: rgba(42, 23, 56, 0.85); text-transform: uppercase; letter-spacing: 0.1em; }
+.spot.target b { outline: 3px dashed #ffe08a; outline-offset: 8px; }
+.spot.target span { background: #ffe08a; color: #2a1738; }
+@media (max-width: 720px) { .spot, .keys { display: none; } .quest { top: auto; bottom: 7rem; } }
+
+/* settings */
+.hero-canvas { transition: none; }
+.settings { position: absolute; top: 4rem; right: 1rem; z-index: 5; text-align: right; }
+.settings .drawer { position: absolute; top: 3rem; right: 0; width: 15rem; display: grid; gap: 0.75rem; }
+.drawer label { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.8rem; }
+.drawer select, .drawer input { width: 7rem; accent-color: #ff8fd0; }
+.chosen { outline: 2px dashed #ffe08a; outline-offset: 3px; }
+
+/* island labels in the 3D world */
+.hero .pill { background: rgba(42, 23, 56, 0.85); border: 2px solid #ffd4ee; white-space: nowrap; }
+.hero .pill:hover { background: #d9559f; }
+.toast { position: absolute; top: 4.5rem; left: 50%; translate: -50% 0; white-space: nowrap; font-weight: 700; color: #ffe08a; text-shadow: 0 2px 8px #2a1738; animation: toast 3s forwards; }
+@keyframes toast { 0% { opacity: 0; scale: 0.6; } 10%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+@media (max-width: 720px) {
+  .player { top: auto; bottom: 6.5rem; left: 0.5rem; right: auto; padding: 0.5rem 0.75rem; }
+  .player h1 { font-size: 1.2rem; }
+  .player p { display: none; }
+  .quest { top: auto; bottom: 13rem; }
+  .menu { bottom: 0.5rem; }
+}
+@media (max-width: 720px) { .player { top: 0.5rem; bottom: auto; } .quest { top: 6rem; bottom: auto; left: 0.5rem; translate: none; font-size: 0.7rem; } .toast { top: 9rem; } }
+.catbutton { position: absolute; top: 7.5rem; right: 1rem; }
+.chat { right: 1rem; bottom: 4.5rem; width: min(22rem, calc(100% - 2rem)); z-index: 6; }
+.chat .log { max-height: 14rem; overflow: auto; margin: 0.5rem 0; font-size: 0.85rem; line-height: 1.5; }
+.chat .log p { margin: 0 0 0.5rem; }
+.chat .you { text-align: right; color: #9ef6ff; }
+.chat form { display: flex; gap: 0.5rem; }
+.chat input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0.5rem 0.9rem; font: inherit; }
+[data-sky='day'] .game::before { box-shadow: none; }
