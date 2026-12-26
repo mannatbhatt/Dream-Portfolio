@@ -6,8 +6,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import gsap from 'gsap'
-import { AdditiveBlending, CanvasTexture, Color, DoubleSide, IcosahedronGeometry, SRGBColorSpace, Vector2, Vector3 } from 'three'
+import { AdditiveBlending, Color, DoubleSide, Vector2, Vector3 } from 'three'
 import { explored, isNight, settings } from './settings.js'
+import { rand, time } from './world/core.js'
+import { Debris, Ground, river, Stream, Tree } from './world/Nature.jsx'
+import { Clouds, Halo, Mountains, SkyDome, usePlanetMap } from './world/Sky.jsx'
 
 const ISLANDS = [
   { id: 'About', at: [-13, 0, 0], tint: '#ff5fb0' },
@@ -17,26 +20,6 @@ const ISLANDS = [
   { id: 'Contact', at: [9, -4.5, 8], tint: '#b45cff' },
 ]
 const HOME = { camera: [0, 3, 26], target: [0, -0.5, -2] }
-const time = { value: 0 }
-const rand = (n) => Math.abs(Math.sin(n * 91.7) * 4375.5) % 1
-
-function useRock(seed) {
-  return useMemo(() => {
-    const geometry = new IcosahedronGeometry(1, 4)
-    const p = geometry.attributes.position
-    const v = new Vector3()
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i)
-      const bump = 1 + 0.16 * Math.sin(v.x * 7 + seed) * Math.sin(v.z * 6 + seed) + 0.1 * Math.sin(v.y * 13)
-      const taper = v.y < 0 ? 1 + v.y * 0.55 : 1
-      v.set(v.x * bump * taper, v.y > 0 ? v.y * 0.12 : v.y * 1.7 * bump, v.z * bump * taper)
-      p.setXYZ(i, v.x, v.y, v.z)
-    }
-    geometry.computeVertexNormals()
-    return geometry
-  }, [seed])
-}
-
 const vertex = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }'
 // the sheet leaves the edge, arcs outward, then drops
 const fallVertex = `varying vec2 vUv; uniform float uTime;
@@ -55,7 +38,7 @@ void main(){
   float streak = n(vec2(vUv.x*22., vUv.y*4. + uTime*4.)) * .65 + n(vec2(vUv.x*55., vUv.y*11. + uTime*7.)) * .35;
   float foam = smoothstep(.55, .85, streak + d*.15 + smoothstep(.12, 0., d)*.3);
   float edge = smoothstep(0., .25, vUv.x) * smoothstep(1., .75, vUv.x) * smoothstep(1., .55, d);
-  gl_FragColor = vec4(mix(vec3(.4,.6,.95), vec3(1.), foam), (.25 + .75*streak) * edge);
+  gl_FragColor = vec4(mix(vec3(.14,.62,.9), vec3(.95,1.,1.), foam), (.25 + .75*streak) * edge);
 }`
 const swirl = `uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
 void main(){
@@ -109,26 +92,9 @@ function Portal({ tint, scale = 1, id }) {
   )
 }
 
-function Tree({ position, color = '#ff69b4' }) {
-  return (
-    <group position={position}>
-      <mesh position={[0, 0.4, 0]} castShadow>
-        <cylinderGeometry args={[0.07, 0.12, 0.8, 8]} />
-        <meshStandardMaterial color="#6b4560" />
-      </mesh>
-      {[[0, 1.1, 0, 0.45], [-0.35, 0.9, 0.1, 0.32], [0.36, 0.95, -0.1, 0.34], [0.05, 1.45, 0.05, 0.28]].map(([x, y, z, r]) => (
-        <mesh key={y} position={[x, y, z]} castShadow>
-          <icosahedronGeometry args={[r, 1]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.15} flatShading />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 function Island({ position, seed, radius = 3, label, children }) {
   const group = useRef(null)
-  const rock = useRock(seed)
+  const stream = useMemo(() => river(seed, radius), [seed, radius])
   // labels wait until the canvas is connected, or the first one goes missing
   const connected = useThree((state) => state.events.connected)
   useFrame(() => {
@@ -140,33 +106,13 @@ function Island({ position, seed, radius = 3, label, children }) {
   }
   return (
     <group ref={group} position={position} onClick={visit}>
-      <mesh geometry={rock} scale={[radius, radius, radius * 0.85]} castShadow receiveShadow>
-        <meshStandardMaterial color="#a47fd0" roughness={0.9} flatShading />
-      </mesh>
-      <mesh position={[0, radius * 0.1, 0]} scale={[1, 1, 0.85]} receiveShadow>
-        <cylinderGeometry args={[radius * 0.86, radius * 0.95, 0.25, 40]} />
-        <meshStandardMaterial color="#86d87c" roughness={1} />
-      </mesh>
+      <Ground seed={seed} radius={radius} />
       {children}
-      {Array.from({ length: 24 }, (_, i) => {
-        const a = rand(i + seed) * 6.28
-        const d = radius * (0.35 + 0.45 * rand(i + seed + 40))
-        return (
-          <mesh key={i} position={[Math.cos(a) * d, radius * 0.1 + 0.22, Math.sin(a) * d * 0.8]}>
-            <icosahedronGeometry args={[0.1, 0]} />
-            <meshStandardMaterial color={['#ffb3d9', '#fff0f8', '#b9a5ff'][i % 3]} />
-          </mesh>
-        )
-      })}
-      {Array.from({ length: 6 }, (_, i) => (
-        <mesh key={i} position={[Math.cos(i * 1.1 + seed) * radius * 1.25, -1 - rand(i + seed) * 4, Math.sin(i * 1.1 + seed) * radius]} rotation={[i, i * 2, 0]}>
-          <dodecahedronGeometry args={[0.15 + rand(i) * 0.35, 0]} />
-          <meshStandardMaterial color="#75618c" flatShading />
-        </mesh>
-      ))}
+      <Debris seed={seed} radius={radius} />
+      <Stream {...stream} />
       <Tree position={[-radius * 0.6, radius * 0.12, 0.3]} />
-      <Tree position={[radius * 0.55, radius * 0.12, -0.6]} color="#c99cf5" />
-      <Waterfall position={[radius * 0.35, radius * 0.1, radius * 0.82]} />
+      <Tree position={[radius * 0.55, radius * 0.12, -0.6]} color="#c7a4ff" />
+      <Waterfall position={stream.end} width={0.85} />
       {label && connected && (
         <Html portal={{ current: connected }} position={[0, 4.2, 0]} center zIndexRange={[1, 0]}>
           <button className="pill" onClick={() => window.dispatchEvent(new CustomEvent('visit', { detail: label }))}>✦ {label === 'About' ? 'About Me' : label}</button>
@@ -314,60 +260,33 @@ function Castle() {
   )
 }
 
-function Clouds() {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 128
-    const ctx = canvas.getContext('2d')
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-    g.addColorStop(0, 'rgba(255,255,255,0.8)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 128, 128)
-    return new CanvasTexture(canvas)
-  }, [])
-  const group = useRef(null)
-  useFrame(() => {
-    group.current.position.x = Math.sin(time.value * 0.04) * 6
-    group.current.children.forEach((cloud) => cloud.material.color.set(isNight() ? '#f3b4e6' : '#ffffff'))
-  })
-  return (
-    <group ref={group}>
-      {Array.from({ length: 90 }, (_, i) => (
-        <sprite key={i} position={[rand(i) * 70 - 35, -8 - rand(i + 1) * 4, rand(i + 2) * 60 - 40]} scale={[12, 6, 1]}>
-          <spriteMaterial map={texture} color={isNight() ? '#f3b4e6' : '#ffffff'} transparent opacity={0.65} depthWrite={false} />
-        </sprite>
-      ))}
-    </group>
-  )
-}
-
 function Sky() {
   const scene = useThree((state) => state.scene)
   const sun = useRef(null)
   const fill = useRef(null)
   const stars = useRef(null)
   const mix = useRef(isNight() ? 1 : 0)
-  const day = useMemo(() => new Color('#86d0ff'), [])
-  const night = useMemo(() => new Color('#57449a'), [])
+  const day = useMemo(() => new Color('#ffe2bd'), [])
+  const night = useMemo(() => new Color('#b9a6ff'), [])
   useFrame((_, delta) => {
     time.value += delta * (settings.motion ? 0.5 + settings.motion / 2 : 0)
     mix.current += ((isNight() ? 1 : 0) - mix.current) * Math.min(delta * 2, 1)
-    scene.background.lerpColors(day, night, mix.current)
-    scene.fog.color.copy(scene.background)
+    sun.current.color.lerpColors(day, night, mix.current)
     document.documentElement.dataset.sky = isNight() ? 'night' : 'day'
     stars.current.visible = mix.current > 0.5
-    sun.current.intensity = 2.5 - mix.current
-    fill.current.intensity = 1.8 - mix.current * 0.7
+    sun.current.intensity = 2.7 - mix.current
+    fill.current.intensity = 1.35 - mix.current * 0.35
   })
   return (
     <>
-      <color attach="background" args={['#c9a6e4']} />
-      <fog attach="fog" args={['#c9a6e4', 32, 90]} />
+      <fog attach="fog" args={['#c9a6e4', 30, 105]} />
+      <SkyDome mix={mix} />
       <hemisphereLight ref={fill} args={['#ffe9f6', '#4b3670']} />
-      <directionalLight ref={sun} position={[10, 18, 12]} color="#ffe0c4" castShadow shadow-mapSize={[1024, 1024]}>
+      <directionalLight ref={sun} position={[10, 18, 12]} color="#ffe0c4" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.04}>
         <orthographicCamera attach="shadow-camera" args={[-22, 22, 22, -22, 1, 60]} />
       </directionalLight>
+      {/* cool rim light from behind for depth */}
+      <directionalLight position={[-14, 6, -16]} color="#7cf7ff" intensity={0.9} />
       <group ref={stars}>
         <Stars radius={80} count={1500} factor={3} fade />
       </group>
@@ -378,27 +297,11 @@ function Sky() {
 
 const PLANETS = [[-24, 10, -32, 2.2, '#c78ad0'], [5, 13, -36, 3.4, '#b7a0e8'], [27, 9, -30, 1.8, '#ffc7b8']]
 
-// soft bands make the spin visible
 function Planet({ at: [x, y, z], radius, color, index }) {
   const group = useRef(null)
   const globe = useRef(null)
   const moon = useRef(null)
-  const bands = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 256
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = color
-    ctx.fillRect(0, 0, 256, 256)
-    for (let i = 0; i < 60; i++) {
-      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(60,20,90,0.2)'
-      ctx.beginPath()
-      ctx.ellipse(rand(i + index) * 256, rand(i + 70) * 256, 15 + rand(i + 9) * 50, 3 + rand(i + 5) * 8, 0, 0, 6.3)
-      ctx.fill()
-    }
-    const texture = new CanvasTexture(canvas)
-    texture.colorSpace = SRGBColorSpace
-    return texture
-  }, [color, index])
+  const bands = usePlanetMap(color, index)
   useFrame(() => {
     const t = time.value * 0.45 + index * 2
     group.current.position.set(x + Math.sin(t) * 5, y + Math.cos(t) * 2, z)
@@ -411,6 +314,7 @@ function Planet({ at: [x, y, z], radius, color, index }) {
         <sphereGeometry args={[radius, 48, 32]} />
         <meshStandardMaterial map={bands} roughness={0.8} fog={false} />
       </mesh>
+      <Halo radius={radius} color={color} />
       <mesh ref={moon}>
         <sphereGeometry args={[radius * 0.22, 24, 16]} />
         <meshStandardMaterial color="#fff2d8" emissive="#ffd9a0" emissiveIntensity={0.3} fog={false} />
@@ -442,12 +346,7 @@ function Scenery() {
           })}
         </group>
       ))}
-      {Array.from({ length: 18 }, (_, i) => (
-        <mesh key={i} position={[Math.cos(i * 0.35) * 60, -10, Math.sin(i * 0.35) * 60]}>
-          <coneGeometry args={[8 + rand(i) * 5, 12 + rand(i + 3) * 12, 6]} />
-          <meshStandardMaterial color="#8d79c4" flatShading />
-        </mesh>
-      ))}
+      <Mountains />
     </>
   )
 }

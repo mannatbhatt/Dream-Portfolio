@@ -4,8 +4,8 @@ import HeroScene from './HeroScene.jsx'
 import StartScreen from './StartScreen.jsx'
 import './hero.css'
 
-export default function Hero() {
-  const [started, setStarted] = useState(false)
+export default function Hero({ skipStart = false }) {
+  const [started, setStarted] = useState(skipStart)
   return (
     <section className="hero" aria-label="Mannat Bhatt, Computer Engineering Student">
       <HeroScene />
