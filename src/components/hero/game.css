@@ -10,7 +10,7 @@
 .resume { position: absolute; top: 1rem; right: 1rem; }
 .spot { position: absolute; translate: -50% -50%; }
 .menu { position: absolute; bottom: 1rem; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-.panel { top: 50%; left: 50%; translate: -50% -50%; width: min(32rem, 90%); max-height: 80%; overflow: auto; }
+.panel { top: 50%; left: 50%; width: min(32rem, 90%); max-height: 80%; overflow: auto; }
 .panel h2 { margin: 0 0 1rem; font: 400 2.2rem var(--serif); }
 .panel li { margin-bottom: 0.5rem; line-height: 1.5; }
 .panel a { color: #9ef6ff; }
@@ -33,11 +33,11 @@
 .player { top: auto; bottom: 4.5rem; transform: perspective(700px) rotateY(calc(12deg + var(--mx, 0) * 16deg)) rotateX(calc(var(--my, 0) * -12deg)); }
 .spot { margin: calc(var(--my, 0) * -16px) 0 0 calc(var(--mx, 0) * -24px); transition: opacity 0.4s, scale 0.2s, visibility 0.4s; }
 .exploring .spot { opacity: 0; visibility: hidden; }
-.panel { left: auto; right: 4%; width: min(26rem, 90%); box-shadow: 0 20px 60px rgba(20, 5, 40, 0.6), 0 0 30px #ff8fd0; translate: 0 -50%; transform: perspective(900px) rotateY(-9deg); animation: arrive 0.6s 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
-.panel.left { right: auto; left: 4%; transform: perspective(900px) rotateY(9deg); }
+.panel { left: auto; right: 4%; width: min(26rem, 90%); box-shadow: 0 20px 60px rgba(20, 5, 40, 0.6), 0 0 30px #ff8fd0; transform: translateY(-50%) perspective(900px) rotateY(-9deg); animation: arrive 0.6s 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+.panel.left { right: auto; left: 4%; transform: translateY(-50%) perspective(900px) rotateY(9deg); }
 @keyframes arrive { from { opacity: 0; scale: 0.6; } }
 @media (max-width: 720px) {
-  .panel, .panel.left { left: 5%; right: auto; transform: none; }
+  .panel, .panel.left { left: 5%; right: auto; transform: translateY(-50%); }
   .player { top: 1rem; bottom: auto; right: 7.5rem; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-canvas { transition: none; } .panel { animation: none; } }
@@ -84,39 +84,3 @@
 .chat form { display: flex; gap: 0.5rem; }
 .chat input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0.5rem 0.9rem; font: inherit; }
 [data-sky='day'] .game::before { box-shadow: none; }
-.panel-content {
-  position: relative;
-  z-index: 2;
-  display: block;
-  visibility: visible;
-  opacity: 1;
-  color: #fff;
-  width: 100%;
-}
-
-.panel-content h2 {
-  display: block;
-  color: #fff;
-  margin: 12px 0 16px;
-}
-
-.panel-content ul {
-  display: block;
-  visibility: visible;
-  opacity: 1;
-  padding-left: 22px;
-  margin: 12px 0;
-  color: #fff;
-}
-
-.panel-content li {
-  display: list-item;
-  color: #fff;
-  margin-bottom: 12px;
-  line-height: 1.6;
-  opacity: 1;
-}
-
-.panel-content a {
-  color: #9ef6ff;
-}
