@@ -84,3 +84,39 @@
 .chat form { display: flex; gap: 0.5rem; }
 .chat input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 0.5rem 0.9rem; font: inherit; }
 [data-sky='day'] .game::before { box-shadow: none; }
+.panel-content {
+  position: relative;
+  z-index: 2;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  color: #fff;
+  width: 100%;
+}
+
+.panel-content h2 {
+  display: block;
+  color: #fff;
+  margin: 12px 0 16px;
+}
+
+.panel-content ul {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  padding-left: 22px;
+  margin: 12px 0;
+  color: #fff;
+}
+
+.panel-content li {
+  display: list-item;
+  color: #fff;
+  margin-bottom: 12px;
+  line-height: 1.6;
+  opacity: 1;
+}
+
+.panel-content a {
+  color: #9ef6ff;
+}

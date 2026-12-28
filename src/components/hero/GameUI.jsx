@@ -119,15 +119,24 @@ export default function GameUI() {
             sfx.close()
             setOpen(null)
           }}>Close</button>
+          <div className="panel-content">
           <small>LEVEL {levels.indexOf(open) + 1} · +100 XP</small>
           <h2>{open.id}</h2>
+
           <ul>
-            {open.items.map((item) => (
-              <li key={item.label || item}>
-                {item.href ? <a href={item.href} target="_blank" rel="noreferrer">{item.label}</a> : item}
+            {open.items?.map((item, index) => (
+              <li key={item.label || `${open.id}-${index}`}>
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noreferrer">
+                    {item.label}
+                  </a>
+                ) : (
+                  item
+                )}
               </li>
             ))}
           </ul>
+</div>
         </div>
       )}
     </div>
